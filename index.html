@@ -55,9 +55,16 @@ async function getAudio(s,i){
     for(let k=0;k<a.length;k++)a[k]=raw.charCodeAt(k)
     bytes=a.buffer
    }else{
-    const r=await fetch('audio/'+names[s]+'-'+i+'.flac')
-    if(!r.ok)throw Error(r.status)
-    bytes=await r.arrayBuffer()
+    const path='audio/'+names[s]+'-'+i+'.flac'
+    for(let attempt=0;attempt<3;attempt++){
+     try{
+      const r=await fetch(path,{cache:attempt?'reload':'default'})
+      if(!r.ok)throw Error(r.status)
+      bytes=await r.arrayBuffer()
+      if(bytes.byteLength>4)break
+      throw Error('Empty audio')
+     }catch(error){if(attempt===2)throw error}
+    }
    }
    return ctx.decodeAudioData(bytes)
   })().catch(err=>{cache[s][i]=null;throw err})
@@ -79,7 +86,7 @@ function buttons(id,names,pick){
 }
 function mark(id,index){Array.from($(id).children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index))}
 function choose(i){
- if(i!==track && !buf[i]){
+ if(!buf[i] && i!==track){
   if(!$('play').disabled)loadAudio(i)
   return
  }
@@ -94,7 +101,7 @@ function choose(i){
  })
 }
 buttons('tracks',labels,choose)
-buttons('sounds',['英语语音','器乐','粉红噪声'],i=>{if(sound!==i){sound=i;loadAudio()}})
+buttons('sounds',['英语语音','器乐','粉红噪声'],i=>{if(sound!==i||buf.filter(Boolean).length<6){sound=i;loadAudio()}})
 function now(){return playing?(Math.max(0,ctx.currentTime-origin)+offset)%duration:offset}
 function stop(){
  offset=now();playing=false
@@ -136,7 +143,7 @@ async function loadAudio(first=track){
   if(resume)start()
   await Promise.all(labels.map((_,i)=>i===first?null:load(i)))
  }catch(err){
-  if(id===version)$('status').textContent='部分音轨加载失败，请刷新重试。'
+  if(id===version)$('status').textContent='下载中断，请重新选择音源重试。'
  }
 }
 $('play').onclick=()=>playing?stop():start()
