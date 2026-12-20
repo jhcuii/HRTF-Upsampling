@@ -1,6 +1,10 @@
 # HRTF Upsampling · SPARO M19
 
-戴上立体声耳机，下载 [index.html](index.html) 后用 Chrome 或 Edge 打开。页面在浏览器内生成六条同步音轨，无需安装环境。建议从低音量开始，关闭系统空间音效。
+## [🎧 点击在线试听 · Listening Demo](https://jhcuii.github.io/HRTF-Upsampling/)
+
+戴上立体声耳机，点击上方链接即可试听，无需下载。建议从低音量开始，关闭系统空间音效。
+
+如需离线使用，可下载 [index.html](index.html)，用 Chrome 或 Edge 打开。
 
 每段 15 秒。声源从正前方出发，依次经过左侧、后方和右侧。空格控制播放和暂停，数字键 1–6 同步切换音轨。可选择测试听者 P0181、P0190、P0200。
 
